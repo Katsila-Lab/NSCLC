@@ -1,0 +1,270 @@
+---
+title: "test 02"
+author: "Sotiris Ouzounis"
+date: "10/8/2024"
+output: word_document
+---
+
+Herein we provide in detail the pipeline designed to identify miRNAs and lncRNAs that can serve as candidate biomarkers for NSCLC. For the gene expression analysis, the dataset GSE10245 from the Gene Expression Omnibus (GEO) was utilized. The dataset is available at the following link: [GSE10245](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE10245). The dataset was analyzed using the GEO2R online tool. The GEO2R platform can be accessed by clicking the "Analyze with GEO2R" button on the dataset page, which opens the interface ready for analysis. A direct link for analyzing the dataset is provided [here](https://www.ncbi.nlm.nih.gov/geo/geo2r/?acc=GSE10245). In GEO2R, samples should be divided into two groups: adenocarcinoma and squamous cell carcinoma, based on the "Disease state" column annotation. Once the groups are defined and the analysis is completed, the results can be downloaded and further analyzed in RStudio.
+
+# RStudio Analysis
+
+To analyze the results in RStudio, follow the steps outlined below:
+
+## Set Working Directory and Unzip Data
+
+```{r}
+# Define the list of required packages
+required_packages <- c("readxl", "xlsx", "dplyr", "readr")
+
+# Function to check and install missing packages required for the analysis
+install_if_missing <- function(packages) {
+  for (pkg in packages) {
+    if (!requireNamespace(pkg, quietly = TRUE)) {
+      message(paste("Package", pkg, "not found. Installing now..."))
+      install.packages(pkg)
+    } else {
+      message(paste("Package", pkg, "is already installed."))
+    }
+  }
+}
+
+install_if_missing(required_packages)
+
+# Set working directory
+working_dir <- "~/R_workplace/NSCLC/Cancers/NSCLC_reproducible_enviroment/"
+setwd(working_dir)
+
+# Unzip the file containing necessary data files
+unzip(paste0(working_dir, "Data.zip"), exdir = paste0(working_dir, "Data"))
+
+
+# Check if the "Results" directory exists
+if (!dir.exists("Results")) {
+  # Create the "Results" directory if it doesn't exist
+  dir.create("Results")
+  cat("Directory 'Results' created.\n")
+} else {
+  cat("Directory 'Results' already exists.\n")
+}
+
+```
+
+The following files are required for the analysis and should be with the Data directory:
+- `GSE10245.top.table.tsv`
+- `lnctard2.0.txt`
+- `miRTarBase_SE_WR.xls`
+
+## Load Gene Expression Data
+
+The file `GSE10245.top.table.tsv` contains the differential gene expression results obtained from GEO2R (data acquisition date: 28 September 2022). To load and filter the data, use the following code:
+
+```{r}
+# Load GEO2R output and filter for significant changes
+gene_data <- read.table('Data/GSE10245.top.table.tsv', sep = '\t', header = TRUE)
+filtered_genes <- gene_data[which(gene_data$adj.P.Val < 0.05 & abs(gene_data$logFC) > 2), ]
+head(filtered_genes)
+gene_symbols <- unique(filtered_genes$Gene.symbol)
+```
+
+## Load miRNA Data and Filter for Human Interactions
+
+The file `miRTarBase_SE_WR.xls` contains miRNA-gene interactions backed by strong experimental evidence (data acquisition date: 23 January 2022). First, load the data and filter it for human miRNA interactions:
+
+```{r}
+# Load miRNA interaction data
+library(readxl)
+mirna_data <- read_xls("Data/miRTarBase_SE_WR.xls")
+
+# Filter for human-related interactions
+filtered_mirna_data <- mirna_data[mirna_data$`Species (miRNA)` == 'Homo sapiens', ]
+write.table(filtered_mirna_data, 'Data/miRTarBase_Human_Strong.txt')
+```
+
+## Identify miRNA-Gene Interactions
+
+Next, match the differentially expressed genes with miRNA targets:
+
+```{r}
+# Read filtered miRNA data
+miRNA_targets <- read.table('Data/miRTarBase_Human_Strong.txt')
+
+# Find the interactions for genes of interest
+idx <- unlist(lapply(gene_symbols, function(g) which(miRNA_targets$Target.Gene == g)))
+selected_miRNA_data <- miRNA_targets[idx, ]
+selected_miRNA_data <- selected_miRNA_data[!duplicated(selected_miRNA_data$miRNA), ]
+```
+
+## Match Gene Regulation Direction
+
+We match the fold change direction (upregulated or downregulated) for each selected gene:
+
+```{r}
+# Identify the direction of regulation (up or down)
+gene_changes <- unique(selected_miRNA_data$Target.Gene)
+idx2 <- unlist(lapply(gene_changes, function(g) which(filtered_genes$Gene.symbol == g)))
+gene_regulation <- filtered_genes[idx2, ]
+gene_regulation <- gene_regulation[!duplicated(gene_regulation$Gene.symbol), ]
+
+regulation_matrix <- data.frame(genes = gene_regulation$Gene.symbol, 
+                                regulation = ifelse(gene_regulation$logFC > 0, 'upregulated', 'downregulated'))
+
+# Merge miRNA data with regulation info
+colnames(selected_miRNA_data)[4] <- "genes"
+selected_miRNA_data <- merge(selected_miRNA_data, regulation_matrix, by = "genes")
+
+head(selected_miRNA_data)
+```
+
+## Export Preliminary miRNA Data
+
+The preliminary miRNA data is exported to an Excel file for further exploration:
+
+```{r}
+# Export miRNA data to Excel
+library(xlsx)
+xlsx::write.xlsx(selected_miRNA_data, 'Data/Preliminary_miRNA.xlsx', 
+                 sheetName = "Sheet1", col.names = TRUE, row.names = FALSE)
+```
+
+## Load and Filter lncRNA Data
+
+The file `lnctard2.0.txt` contains lncRNA-target regulations. We filter it for entries related to NSCLC:
+
+```{r}
+# Load lncRNA data
+lncRNA_data <- read.delim('Data/lnctard2.0.txt')
+
+# Filter for NSCLC-related interactions
+nsclc_lncRNA_data <- lncRNA_data[lncRNA_data$DiseaseName == 'Non-small cell lung cancer', ]
+xlsx::write.xlsx(nsclc_lncRNA_data, 'Data/Preliminary_lncRNA.xlsx', 
+                 sheetName = "Sheet1", col.names = TRUE, row.names = FALSE)
+```
+
+## MiRNA Pathways Across Databases
+
+To identify the target pathways of the miRNAs, we utilized the miRPathDB 2.0 database. Specifically, we retrieved the “miRPathDB2_hsa_p_values.tar.gz” archive from the platform's download page (data acquisition date: 29 November 2022). This archive contains pathway-by-miRNA matrices for each database and confidence level. Each matrix, in CSV format, provides FDR-adjusted p-values for miRNA-pathway pairs, where rows correspond to miRNAs and columns represent individual pathways. These matrices are generated based on GeneTrail2 enrichment analysis results. The archive was decompressed, and only the CSV files containing strongly validated experimental data were selected for further analysis. Subsequently, we investigated the pathways targeted by the miRNAs in our ranked list across multiple databases, including WikiPathways, Reactome, KEGG, and GO.
+
+```{r}
+# Unzip the file containing necessary data files
+unzip(paste0(working_dir, "hsa.zip"), exdir = paste0(working_dir, "hsa"))
+
+# Load pathway with strong experimental validation for the miRNA in the pathway
+wiki=read.csv("hsa/hsa/WIKIPATHWAYS_validated_miRTarBase_strong.csv")
+reactome=read.csv("hsa/hsa/REACTOME_validated_miRTarBase_strong.csv")
+kegg=read.csv("hsa/hsa/KEGG_validated_miRTarBase_strong.csv")
+go_mf=read.csv("hsa/hsa/GO_MF_validated_miRTarBase_strong.csv")
+go_cc=read.csv("hsa/hsa/GO_CC_validated_miRTarBase_strong.csv")
+go_bp=read.csv("hsa/hsa/GO_BP_validated_miRTarBase_strong.csv")
+
+all_databases=list(wiki,reactome,kegg,go_mf,go_cc,go_bp)
+names(all_databases)=c('wiki','reactome','kegg','go_mf','go_cc','go_bp')
+```
+
+## Identify the pathways related to the manually curated ranked list
+
+The manually curated ranked list is provided in Supplementary Table 1. 
+
+```{r}
+
+# Load the ranked list provided
+ranked_dat<- read_excel("NSCLC_miRNA_Ranking_LncRNA.xlsx")
+
+# initialize data.frames
+my_mat=matrix(NA,ncol = 3,nrow = 1)
+my_mat=as.data.frame(my_mat)
+my_mat2=matrix(NA,ncol = 3,nrow = 1)
+my_mat2=as.data.frame(my_mat2)
+
+n=0
+# scan each database for match
+for (i in c(1:dim(ranked_dat)[1])) {  # our miRNA
+  print(paste('miRNA:',i))
+  for (i1 in c(1:length(all_databases))) { # database id
+    for (i2 in c(1:dim(all_databases[[i1]])[1])) { # index in database
+      tmp_idx=which(ranked_dat$miRNA[i]==rownames(all_databases[[i1]]))
+      
+      if(!rlang::is_empty(tmp_idx)){
+        n=n+1
+        tmp_mat=matrix(c(i,i2,tmp_idx),byrow = T,nrow = 1,ncol = 3)
+        my_mat[n,]=tmp_mat
+        tmp_mat2=matrix(c(ranked_dat$miRNA[i],names(all_databases)[i1],tmp_idx),byrow = T,nrow = 1,ncol = 3)
+        my_mat2[n,]=tmp_mat2
+      }
+      
+    }
+  }
+}
+
+my_mat3=my_mat2[!duplicated(my_mat2[c(1:3)]),]
+my_mat3$V3=as.numeric(my_mat3$V3)
+
+saveRDS(my_mat2,"Results/miRNA_pathways_matches.rds")
+
+# get the pathways names and p-values for the identified miRNAs
+matched_pathways=matrix(NA,ncol = 4,nrow = 1)
+matched_pathways=as.data.frame(matched_pathways)
+colnames(matched_pathways)=c('miRNA','Database','Paths','p_adjusted')
+for (i1 in c(1:dim(my_mat3)[1])) {
+  tmp=all_databases[[my_mat3$V2[i1]]][my_mat3$V3[i1],which(all_databases[[my_mat3$V2[i1]]][my_mat3$V3[i1],]<0.05)]
+  get_cols=colnames(all_databases[[my_mat3$V2[i1]]])[which(all_databases[[my_mat3$V2[i1]]][my_mat3$V3[i1],]<0.05)]
+  
+  if(is.null(dim(tmp)) ){
+    names(tmp)=get_cols
+    tmp2=t(tmp)
+    path_names=colnames(tmp2)
+  }else{
+    tmp2=t(tmp)
+    path_names=rownames(tmp2)
+  }
+  
+  tmp2=cbind(path_names,tmp2)
+  tmp2=as.data.frame(tmp2)
+  colnames(tmp2)=c('Paths','p_adjusted')
+  my_mir=rep(my_mat3$V1[i1],dim(tmp2)[1])
+  my_db=rep(my_mat3$V2[i1],dim(tmp2)[1])
+  tmp3=cbind(my_mir,my_db,tmp2)
+  colnames(tmp3)=c('miRNA','Database','Paths','p_adjusted')
+  matched_pathways=rbind(matched_pathways,tmp3)
+  rownames(matched_pathways)=NULL
+}
+
+matched_pathways=na.omit(matched_pathways)
+matched_pathways$Paths=tolower(matched_pathways$Paths)
+colnames(matched_pathways)[3] <- "Pathway"
+
+
+write.xlsx(matched_pathways, file='Results/miRNA_Pathways.xlsx', sheetName = "Sheet1", 
+           col.names = T, row.names = F, append = FALSE)
+
+
+```
+
+## Merge and Export Results
+
+Finally, merge the miRNA-pathway matches with metabolite pathway data and export the results:
+
+```{r}
+
+library(readr)
+# Load metabolite pathway data
+metab_data <- read_csv("msea_qea_result_treatment.csv")
+colnames(metab_data)[1] <- "Pathway"
+metab_data$Pathway <- tolower(gsub("[^a-zA-Z0-9]", ".", metab_data$Pathway))
+
+# Merge and export final pathway matches
+merged_table <- merge(metab_data, matched_pathways, by = "Pathway")
+
+sorted_data <- merged_table[order(merged_table$`Raw p`, decreasing = F), ]
+
+print(sorted_data)
+
+xlsx::write.xlsx(sorted_data, 'Results/miRNA_Pathways.xlsx', 
+                 sheetName = "Sheet1", col.names = TRUE, row.names = FALSE)
+
+```
+
+# Conclusion
+
+This analysis provides insight into gene and miRNA interactions related to NSCLC, with data validation performed across multiple pathway databases to ensure biological relevance.
+```

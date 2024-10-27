@@ -1,0 +1,23 @@
+# NSCLC Repository
+
+This repository contains the data analyzed and generated for the NSCLC manuscript, including updates based on reviewers' comments.
+
+## Directory Descriptions
+
+1. **Data**: Contains data from differential gene expression analysis and results from database queries (miRTarBase, LncTarD 2.0) used throughout the analysis.
+
+2. **Figures**: Contains plots with network visualizations (not uploaded - see `.gitignore` for details).
+
+3. **Results**: Contains files produced during data processing, including all intermediate steps.
+
+4. **Scripts**: Contains scripts for data analysis and network visualization.
+
+5. **hsa**: Contains `.csv` files with miRNAs enriched per database. The `miRPathDB2_hsa_p_values.tar.gz` file (listed in `.gitignore`) stores these files, and `lnctard2.0.zip` (also in `.gitignore`) contains data from LncTarD 2.0. The unzipped file is stored in the `Data` directory.
+
+6. **Cancers**: Contains scripts and data addressing comments received during the revision process.
+
+   - **EVs_Image_Analysis**: Contains scripts and data for EV image analysis, added in response to reviewers' comments.
+
+   - **NSCLC_reproducible_environment**: Contains an R Markdown file detailing the analysis pipeline and includes all data necessary for reproducing the workflow. This was created to address reviewer requests for workflow reproducibility.
+
+**Note**: The file `EV_img_counts.xlsx` in the `Cancers` folder was manually created by listing sample names in Excel and matching the number of EVs found in each image (`dir: EVs_Image_Analysis/Output`) with the corresponding sample.

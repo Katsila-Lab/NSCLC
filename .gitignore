@@ -1,0 +1,12 @@
+# files to be ingored by git
+
+hsa.zip
+miRPathDB2_hsa_p_values.tar.gz
+lnctard2.0.zip
+Figures.zip
+Cancers/EVs_Image_Analyis/Input_Data
+Cancers/EVs_Image_Analyis/Model
+Cancers/EVs_Image_Analyis/Output
+Cancers/EVs_Image_Analyis/Processed_Data
+Cancers/NSCLC_reproducible_enviroment/hsa.zip
+Cancers/NSCLC_reproducible_enviroment/Data.zip
