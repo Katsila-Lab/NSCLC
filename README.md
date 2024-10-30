@@ -16,8 +16,8 @@ This repository contains the data analyzed and generated for the NSCLC manuscrip
 
 6. **Cancers**: Contains scripts and data addressing comments received during the revision process.
 
-   - **EVs_Image_Analysis**: Contains scripts and data for EV image analysis, added in response to reviewers' comments.
+   - **NSCLC_EVs_detection**: Contains scripts and data for EV image analysis, added in response to reviewers' comments.
 
-   - **NSCLC_reproducible_environment**: Contains an R Markdown file detailing the analysis pipeline and includes all data necessary for reproducing the workflow. This was created to address reviewer requests for workflow reproducibility.
+   - **NSCLC_Reproducible_Environment**: Contains an R Markdown file detailing the analysis pipeline and includes all data necessary for reproducing the workflow. This was created to address reviewer requests for workflow reproducibility.
 
-**Note**: The file `EV_img_counts.xlsx` in the `Cancers` folder was manually created by listing sample names in Excel and matching the number of EVs found in each image (`dir: EVs_Image_Analysis/Output`) with the corresponding sample.
+**Note**: The file `EV_img_counts.xlsx` in the `Cancers` folder was manually created by listing sample names in Excel and matching the number of EVs found in each image (`dir: NSCLC_EVs_detection/Output`) with the corresponding sample.

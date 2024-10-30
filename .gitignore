@@ -4,9 +4,10 @@ hsa.zip
 miRPathDB2_hsa_p_values.tar.gz
 lnctard2.0.zip
 Figures.zip
-Cancers/EVs_Image_Analyis/Input_Data
-Cancers/EVs_Image_Analyis/Model
-Cancers/EVs_Image_Analyis/Output
-Cancers/EVs_Image_Analyis/Processed_Data
+Cancers/NSCLC_EVs_detection/Input_Data
+Cancers/NSCLC_EVs_detection/Model
+Cancers/NSCLC_EVs_detection/Output
+Cancers/NSCLC_EVs_detection/Processed_Data
 Cancers/NSCLC_reproducible_enviroment/hsa.zip
 Cancers/NSCLC_reproducible_enviroment/Data.zip
+.Rproj.user

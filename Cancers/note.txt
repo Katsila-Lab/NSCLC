@@ -2,4 +2,4 @@ The folder Cancers contains the data and scripts produced to address the reviewe
 1. boxplots_panel_EVs.tiff: This is an image file illustrating the number of EVs according to patients' status and survival. 
 2. EV_img_counts.xlsx: This file contains the number of EVs detected per image and it was used to create the boxplot.
 3. NSCLC_EVs_detection.zip: This zip folder contains the data (input, output) and the script used to analyze the EVs images.
-4. NSCLC_reproducible_enviroment.zip: This zip file contains a reproducible environment of our analysis.
+4. NSCLC_Reproducible_Enviroment.zip: This zip file contains a reproducible environment of our analysis.

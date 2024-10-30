@@ -15,9 +15,9 @@ print('======================== Define your directories ========================
 # Set the working directory - the user should define the folder of the project
 working_dir= readline("Set the working directory path: ")
 # Set the input directory - the user should define the folder which has the LionHeart images
-input_dir= "Input_Data/NSCLC_Lionheart_Images/" #readline("Set the directory with Lionheart images: ")
+input_dir= "Input_Data/NSCLC_Lionheart_Images/" 
 # Set the output directory - the user should define the folder which will have the segmented images
-output_dir= "Output" #readline("Set the directory to which the final images will be saved: ")
+output_dir= "Output" 
 # =======================================
 
 # =========== Clear the console =========
