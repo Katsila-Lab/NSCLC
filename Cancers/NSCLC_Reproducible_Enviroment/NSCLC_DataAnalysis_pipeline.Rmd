@@ -129,7 +129,7 @@ xlsx::write.xlsx(selected_miRNA_data, 'Data/Preliminary_miRNA.xlsx',
 
 ## Load and Filter lncRNA Data
 
-The file `lnctard2.0.txt` contains lncRNA-target regulations. We filter it for entries related to NSCLC:
+The file `lnctard2.0.txt` (data acquisition date: 19 October 2022) contains lncRNA-target regulations. We filter it for entries related to NSCLC:
 
 ```{r}
 # Load lncRNA data

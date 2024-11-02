@@ -59,3 +59,13 @@ Results will be saved in the `Results` directory, including:
   - `Preliminary_miRNA.xlsx`: Preliminary miRNA interactions for NSCLC.
   - `Preliminary_lncRNA.xlsx`: Preliminary lncRNA data filtered for NSCLC.
   - `miRNA_Pathways.xlsx`: Final pathway matches for miRNAs, integrated across multiple databases.
+  
+**Analysis specifications**
+  - RStudio Server Version 1.4.1717, "Juliet Rose" (df86b69e, 2021-05-24) for CentOS 8.
+  - R version 4.1.0 (2021-05-18) -- "Camp Pontanezen".
+  - Geo2R, url: http://www.ncbi.nlm.nih.gov/geo/geo2r, accessed on 28 September 2022.
+  - MirTarBase, url: https://awi.cuhk.edu.cn/~miRTarBase/miRTarBase_2025/php/index.php, accessed on 23 January 2022.
+  - LncTarD 2.0, url: https://lnctard.bio-database.com/, accessed on 19 October 2022.
+  - miRPathDB 2.0, url: https://mpd.bioinf.uni-sb.de/, accessed on 29 November 2022.
+
+
