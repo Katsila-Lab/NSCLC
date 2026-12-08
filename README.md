@@ -2,7 +2,7 @@ In loving memory of Sotiris Ouzounis, whose dedication and scientific contributi
 
 # NSCLC Repository
 
-This repository contains the data analyzed and generated for the NSCLC manuscript, including updates based on reviewers' comments.
+This repository contains the data, analysis scripts, computational workflows, and results associated with the study published in Cancers (DOI: 10.3390/cancers16223729), including revisions made in response to reviewers' comments.
 
 ## Directory Descriptions
 
