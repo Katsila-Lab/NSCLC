@@ -1,3 +1,5 @@
+In loving memory of Sotiris Ouzounis, whose dedication and scientific contributions to this research remain a valued part of our laboratory's scientific legacy.
+
 # NSCLC Repository
 
 This repository contains the data analyzed and generated for the NSCLC manuscript, including updates based on reviewers' comments.
